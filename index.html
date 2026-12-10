@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Actividad comercial · muttto</title>
+<meta name="theme-color" content="#1E1E1E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Actividad muttto">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E1E1E; --soft:#6B6B6B; --line:#E4DED4; --band:#F6F2EC; --card:#FFFFFF;
+    --acc:#A8885A; --acc-dark:#8A6D3F; --ok:#2F7D4F; --err:#B3261E;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--band);color:var(--ink);font-family:Montserrat,Arial,sans-serif}
+  body{min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  header{background:var(--ink);color:#fff;padding:18px 18px 16px}
+  .brand{font-weight:700;font-size:22px;letter-spacing:-.3px}
+  .sub{color:#BDB6AA;font-size:12px;margin-top:2px}
+  main{max-width:560px;margin:0 auto;padding:14px 14px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  label.f{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--soft);margin-bottom:6px}
+  select,input[type=date]{
+    width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chips{display:flex;gap:8px;margin-top:8px}
+  .chip{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 0;font:inherit;font-size:13px;font-weight:600;color:var(--ink)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .estado{font-size:12px;color:var(--soft);margin-top:10px;min-height:16px}
+  .estado b{color:var(--acc-dark)}
+  h2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--acc-dark);margin:0 0 4px}
+  .hint{font-size:12px;color:var(--soft);margin:0 0 6px}
+  .campo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--band)}
+  .campo:first-of-type{border-top:0}
+  .campo .t{font-size:14px;font-weight:500;line-height:1.25}
+  .campo .t small{display:block;font-size:11px;color:var(--soft);font-weight:400}
+  .step{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .step button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--band);font:inherit;font-size:20px;font-weight:600;color:var(--ink)}
+  .step button:active{background:var(--line)}
+  .step input{width:56px;height:40px;text-align:center;font:inherit;font-size:17px;font-weight:600;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .step input.money{width:110px}
+  .step input.cambiado{border-color:var(--acc);background:#FFF8EC}
+  .mes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .mes div{background:var(--band);border-radius:10px;padding:10px 8px;text-align:center}
+  .mes b{display:block;font-size:18px}
+  .mes span{font-size:10px;color:var(--soft);text-transform:uppercase;letter-spacing:.4px}
+  .barra{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+    padding:12px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}
+  .barra .in{max-width:560px;margin:0 auto}
+  .btn{width:100%;border:0;border-radius:12px;background:var(--ink);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:15px}
+  .btn:disabled{opacity:.5}
+  .btn.acc{background:var(--acc)}
+  .toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;
+    border-radius:12px;padding:12px 14px;color:#fff;font-size:14px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;z-index:6;pointer-events:none}
+  .toast.show{opacity:1;transform:none}
+  .toast.ok{background:var(--ok)} .toast.err{background:var(--err)}
+  .oculto{display:none}
+  .cargando{opacity:.45;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">muttto</div>
+  <div class="sub">Actividad comercial del día</div>
+</header>
+
+<!-- Formulario -->
+<main id="vForm" class="oculto">
+  <div class="card">
+    <div class="row2">
+      <div>
+        <label class="f" for="comercial">Comercial</label>
+        <select id="comercial"></select>
+      </div>
+      <div>
+        <label class="f" for="fecha">Día</label>
+        <input id="fecha" type="date">
+      </div>
+    </div>
+    <div class="chips">
+      <button class="chip" data-dias="0">Hoy</button>
+      <button class="chip" data-dias="-1">Ayer</button>
+    </div>
+    <div class="estado" id="estado"></div>
+  </div>
+
+  <div id="grupos"></div>
+
+  <div class="card" id="cardMes">
+    <h2 id="tMes">Tu mes</h2>
+    <div class="mes">
+      <div><b id="mVis">0</b><span>Visitas</span></div>
+      <div><b id="mAte">0</b><span>Atendidas</span></div>
+      <div><b id="mAge">0</b><span>Agendadas</span></div>
+      <div><b id="mRea">0</b><span>Reuniones hechas</span></div>
+      <div><b id="mPed">0</b><span>1.<sup>er</sup> pedido</span></div>
+      <div><b id="mImp">0 €</b><span>Pedidos</span></div>
+    </div>
+  </div>
+</main>
+
+<div class="barra oculto" id="barra"><div class="in"><button class="btn" id="bGuardar">Guardar el día</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+const GRUPOS = [
+  {t:'Visitas', h:'Salones a los que has ido hoy', c:[
+    {k:'v_c',   t:'Visitas realizadas', s:'Salones conocidos'},
+    {k:'v_nc',  t:'Visitas realizadas', s:'Salones no conocidos'},
+    {k:'va_c',  t:'Nos han atendido', s:'Más de 5 minutos · salones conocidos'},
+    {k:'va_nc', t:'Nos han atendido', s:'Más de 5 minutos · salones no conocidos'}]},
+  {t:'Reuniones', h:'Reuniones de cierre o presentación del Viaje', c:[
+    {k:'ra_c',  t:'Reuniones agendadas', s:'Salones conocidos'},
+    {k:'ra_nc', t:'Reuniones agendadas', s:'Salones no conocidos'},
+    {k:'rr_c',  t:'Reuniones realizadas', s:'Salones conocidos'},
+    {k:'rr_nc', t:'Reuniones realizadas', s:'Salones no conocidos'}]},
+  {t:'Prueba de producto', c:[
+    {k:'pa', t:'Pruebas agendadas'},
+    {k:'pr', t:'Pruebas realizadas'}]},
+  {t:'Cierre', c:[
+    {k:'pp', t:'Primer pedido realizado'},
+    {k:'ap', t:'Cierres y arranques de proyectos'}]},
+  {t:'Campañas', c:[
+    {k:'cp', t:'Campañas presentadas'},
+    {k:'cv', t:'Campañas vendidas'}]},
+  {t:'Cartera y pedidos', c:[
+    {k:'ca',  t:'Clientes activos', s:'Cuántos tienes hoy en total'},
+    {k:'pt',  t:'Pedidos tramitados'},
+    {k:'imp', t:'Importe de los pedidos', s:'En euros, sin IVA', money:true},
+    {k:'dv',  t:'Devoluciones realizadas'}]}
+];
+const CAMPOS = GRUPOS.flatMap(g => g.c.map(c => c.k));
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k) }catch(e){} }
+};
+let cargados = {};   // valores guardados del día, para marcar cambios
+let ocupado = false;
+
+async function llamar(fn, ...args){
+  const url = (window.MUTTTO_CONFIG || {}).API_URL;
+  if (!url) throw new Error('La página aún no está conectada con la hoja.');
+  let res;
+  if (fn === 'guardarDia') {
+    const [comercial, fecha, valores] = args;
+    res = await fetch(url, { method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: fn, comercial, fecha, valores }) });
+  } else {
+    const q = new URLSearchParams({ action: fn });
+    if (fn === 'leerDia') { q.set('comercial', args[0]); q.set('fecha', args[1]); }
+    res = await fetch(url + '?' + q.toString(), { redirect: 'follow' });
+  }
+  if (!res.ok) throw new Error('No se ha podido conectar con la hoja (' + res.status + ').');
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'Error desconocido');
+  return j.data;
+}
+function toast(msg, tipo){
+  const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + (tipo||'ok');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', 2600);
+}
+function hoyMas(d){
+  const f = new Date(); f.setDate(f.getDate() + d);
+  return f.getFullYear() + '-' + String(f.getMonth()+1).padStart(2,'0') + '-' + String(f.getDate()).padStart(2,'0');
+}
+function euros(n){ return (Math.round(n)||0).toLocaleString('es-ES') + ' €'; }
+function limpiarMensajeError(e){
+  return String(e.message || e).replace(/^Exception:\s*/,'').replace(/^Error:\s*/,'');
+}
+
+/* ---------- Pintar formulario ---------- */
+function pintarGrupos(){
+  $('grupos').innerHTML = GRUPOS.map(g => `
+    <div class="card"><h2>${g.t}</h2>${g.h ? `<p class="hint">${g.h}</p>` : ''}
+      ${g.c.map(c => `
+        <div class="campo">
+          <div class="t">${c.t}${c.s ? `<small>${c.s}</small>` : ''}</div>
+          <div class="step">
+            ${c.money ? '' : `<button type="button" data-k="${c.k}" data-d="-1" aria-label="Restar">−</button>`}
+            <input id="i_${c.k}" class="${c.money ? 'money' : ''}" inputmode="${c.money ? 'decimal' : 'numeric'}"
+                   ${c.money ? 'placeholder="0,00"' : 'pattern="[0-9]*"'} value="0" aria-label="${c.t} ${c.s||''}">
+            ${c.money ? '' : `<button type="button" data-k="${c.k}" data-d="1" aria-label="Sumar">+</button>`}
+          </div>
+        </div>`).join('')}
+    </div>`).join('');
+  $('grupos').addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]'); if(!b) return;
+    const inp = $('i_' + b.dataset.k);
+    inp.value = Math.max(0, (parseInt(inp.value,10)||0) + Number(b.dataset.d));
+    marcar(b.dataset.k);
+  });
+  $('grupos').addEventListener('input', e => {
+    if(e.target.id && e.target.id.startsWith('i_')) marcar(e.target.id.slice(2));
+  });
+  $('grupos').addEventListener('focusin', e => { if(e.target.tagName==='INPUT') e.target.select(); });
+}
+function numero(k){
+  const v = String($('i_'+k).value).replace(',', '.');
+  const n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0;
+}
+function marcar(k){
+  const inp = $('i_'+k);
+  inp.classList.toggle('cambiado', numero(k) !== (cargados[k]||0));
+}
+function ponerValores(v){
+  cargados = v || {};
+  CAMPOS.forEach(k => {
+    const n = cargados[k] || 0;
+    $('i_'+k).value = k === 'imp' ? (n ? String(n).replace('.', ',') : '0') : n;
+    $('i_'+k).classList.remove('cambiado');
+  });
+}
+function ponerMes(m, fecha){
+  const nombre = new Date(fecha + 'T12:00:00').toLocaleDateString('es-ES', {month:'long'});
+  $('tMes').textContent = 'Tu mes de ' + nombre;
+  $('mVis').textContent = m.visitas; $('mAte').textContent = m.atendidas; $('mAge').textContent = m.agendadas; $('mRea').textContent = m.realizadas;
+  $('mPed').textContent = m.pedidos; $('mImp').textContent = euros(m.importe);
+}
+function marcarChips(){
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', $('fecha').value === hoyMas(Number(c.dataset.dias))));
+}
+
+/* ---------- Flujo ---------- */
+async function entrar(){
+  const res = await llamar('iniciar');
+  $('comercial').innerHTML = res.comerciales.map(n => `<option>${n}</option>`).join('');
+  const ultimo = store.get('mt_comercial');
+  if (ultimo && res.comerciales.includes(ultimo)) $('comercial').value = ultimo;
+  $('fecha').value = hoyMas(0); $('fecha').max = hoyMas(0);
+  $('vForm').classList.remove('oculto'); $('barra').classList.remove('oculto');
+  await cargarDia();
+}
+async function cargarDia(){
+  const comercial = $('comercial').value, fecha = $('fecha').value;
+  marcarChips();
+  if(!comercial || !fecha) return;
+  store.set('mt_comercial', comercial);
+  $('vForm').classList.add('cargando'); $('estado').textContent = 'Cargando…';
+  try{
+    const r = await llamar('leerDia', comercial, fecha);
+    ponerValores(r.valores);
+    $('estado').innerHTML = r.valores
+      ? `Este día ya está guardado (<b>${r.actualizado || 'antes'}</b>). Si cambias algo, se sustituye.`
+      : 'Día sin apuntar todavía.';
+    $('bGuardar').textContent = r.valores ? 'Actualizar el día' : 'Guardar el día';
+    ponerMes(r.mes, fecha);
+  }catch(e){
+    $('estado').textContent = limpiarMensajeError(e);
+  }finally{
+    $('vForm').classList.remove('cargando');
+  }
+}
+async function guardar(){
+  if(ocupado) return; ocupado = true;
+  const b = $('bGuardar'); b.disabled = true; b.textContent = 'Guardando…';
+  const valores = {}; CAMPOS.forEach(k => valores[k] = numero(k));
+  try{
+    const r = await llamar('guardarDia', $('comercial').value, $('fecha').value, valores);
+    ponerValores(valores);
+    ponerMes(r.mes, $('fecha').value);
+    const dia = new Date($('fecha').value + 'T12:00:00').toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'});
+    toast((r.nuevo ? 'Guardado: ' : 'Actualizado: ') + dia, 'ok');
+    $('estado').innerHTML = 'Este día ya está guardado (<b>ahora mismo</b>). Si cambias algo, se sustituye.';
+    b.textContent = 'Actualizar el día';
+  }catch(e){
+    toast(limpiarMensajeError(e), 'err');
+    b.textContent = 'Guardar el día';
+  }finally{
+    b.disabled = false; ocupado = false;
+  }
+}
+
+/* ---------- Arranque ---------- */
+pintarGrupos();
+$('comercial').addEventListener('change', cargarDia);
+$('fecha').addEventListener('change', cargarDia);
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { $('fecha').value = hoyMas(Number(c.dataset.dias)); cargarDia(); }));
+$('bGuardar').addEventListener('click', guardar);
+
+(async () => {
+  try { await entrar(); }
+  catch(e) { $('vForm').classList.remove('oculto'); $('estado').textContent = 'No se ha podido conectar con la hoja: ' + limpiarMensajeError(e); }
+})();
+</script>
+</body>
+</html>
