@@ -161,7 +161,9 @@ async function llamar(fn, ...args){
     res = await fetch(url + '?' + q.toString(), { redirect: 'follow' });
   }
   if (!res.ok) throw new Error('No se ha podido conectar con la hoja (' + res.status + ').');
-  const j = await res.json();
+  let j;
+  try { j = await res.json(); }
+  catch (e) { throw new Error('el conector no devuelve datos. Revisa que en Apps Script esté pegado el último Code.gs y publicado como versión nueva.'); }
   if (!j.ok) throw new Error(j.error || 'Error desconocido');
   return j.data;
 }
@@ -231,13 +233,23 @@ function marcarChips(){
 }
 
 /* ---------- Flujo ---------- */
+function ponerComerciales(lista){
+  const actual = $('comercial').value || store.get('mt_comercial');
+  $('comercial').innerHTML = lista.map(n => `<option>${n}</option>`).join('');
+  if (actual && lista.includes(actual)) $('comercial').value = actual;
+}
 async function entrar(){
-  const res = await llamar('iniciar');
-  $('comercial').innerHTML = res.comerciales.map(n => `<option>${n}</option>`).join('');
-  const ultimo = store.get('mt_comercial');
-  if (ultimo && res.comerciales.includes(ultimo)) $('comercial').value = ultimo;
+  ponerComerciales((window.MUTTTO_CONFIG || {}).COMERCIALES || []);
   $('fecha').value = hoyMas(0); $('fecha').max = hoyMas(0);
   $('vForm').classList.remove('oculto'); $('barra').classList.remove('oculto');
+  try {
+    const res = await llamar('iniciar');
+    if (res && res.comerciales && res.comerciales.length) ponerComerciales(res.comerciales);
+  } catch (e) {
+    $('estado').textContent = 'No se ha podido conectar con la hoja: ' + limpiarMensajeError(e);
+    marcarChips();
+    return;
+  }
   await cargarDia();
 }
 async function cargarDia(){
