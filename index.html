@@ -105,7 +105,7 @@
   </div>
 </main>
 
-<div class="barra oculto" id="barra"><div class="in"><button class="btn" id="bGuardar">Guardar el día</button></div></div>
+<div class="barra oculto" id="barra"><div class="in"><button class="btn" id="bGuardar">Enviar</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
@@ -252,7 +252,7 @@ async function cargarDia(){
     $('estado').innerHTML = r.valores
       ? `Este día ya está guardado (<b>${r.actualizado || 'antes'}</b>). Si cambias algo, se sustituye.`
       : 'Día sin apuntar todavía.';
-    $('bGuardar').textContent = r.valores ? 'Actualizar el día' : 'Guardar el día';
+    $('bGuardar').textContent = r.valores ? 'Actualizar' : 'Enviar';
     ponerMes(r.mes, fecha);
   }catch(e){
     $('estado').textContent = limpiarMensajeError(e);
@@ -262,19 +262,19 @@ async function cargarDia(){
 }
 async function guardar(){
   if(ocupado) return; ocupado = true;
-  const b = $('bGuardar'); b.disabled = true; b.textContent = 'Guardando…';
+  const b = $('bGuardar'); b.disabled = true; b.textContent = 'Enviando…';
   const valores = {}; CAMPOS.forEach(k => valores[k] = numero(k));
   try{
     const r = await llamar('guardarDia', $('comercial').value, $('fecha').value, valores);
     ponerValores(valores);
     ponerMes(r.mes, $('fecha').value);
     const dia = new Date($('fecha').value + 'T12:00:00').toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'});
-    toast((r.nuevo ? 'Guardado: ' : 'Actualizado: ') + dia, 'ok');
+    toast((r.nuevo ? 'Enviado: ' : 'Actualizado: ') + dia, 'ok');
     $('estado').innerHTML = 'Este día ya está guardado (<b>ahora mismo</b>). Si cambias algo, se sustituye.';
-    b.textContent = 'Actualizar el día';
+    b.textContent = 'Actualizar';
   }catch(e){
     toast(limpiarMensajeError(e), 'err');
-    b.textContent = 'Guardar el día';
+    b.textContent = 'Enviar';
   }finally{
     b.disabled = false; ocupado = false;
   }
